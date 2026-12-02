@@ -11,7 +11,7 @@ def init_dict(file_name: str) -> dict[str, int]:
     return dict_
 
 
-def get_ntop(dict_: dict[str, int], n: int) -> list[int]:
+def get_nbot(dict_: dict[str, int], n: int) -> list[int]:
     top = sorted(dict_.items(), key=lambda item: item[1])[:n]
     return [int(key) for key, _ in top]
 
@@ -27,7 +27,7 @@ def multiply(list_: list[int]) -> int:
 
 def main() -> None:
     dict_: dict[str, int] = init_dict(FILE_NAME)
-    list_: list[int] = get_ntop(dict_, N)
+    list_: list[int] = get_nbot(dict_, N)
     res = multiply(list_)
     print(res)
 

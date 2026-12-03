@@ -16,8 +16,10 @@ type entry struct {
 	count   int
 }
 
-const FILE_PATH = "1/input/input.txt"
-const N = 3
+const (
+	inputPath = "1/input/input.txt"
+	n = 3
+)
 
 
 func dict_occurences(items []string) map[string]int {
@@ -53,9 +55,9 @@ func get_nbot(dict_count map[string]int, n int) []string {
 
 
 func main() {
-	lines := ReadLines(FILE_PATH)
+	lines := ReadLines(inputPath)
 	dict_ := dict_occurences(lines)
-	nbot := get_nbot(dict_, N)
+	nbot := get_nbot(dict_, n)
 
 	if len(nbot) == 0 {
 		fmt.Println(0)

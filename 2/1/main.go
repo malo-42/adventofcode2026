@@ -8,8 +8,8 @@ import (
 )
 
 const (
-	inputPath = "2/input/input.txt"
-	pattern = "roygbv"
+	inputPath  = "2/input/input.txt"
+	pattern    = "roygbv"
 	lenPattern = len(pattern)
 )
 
@@ -20,7 +20,6 @@ func distance(from int, to int) int {
 	}
 	return d
 }
-
 
 func solve(program string) int {
 	pos, total := 0, 0
@@ -34,7 +33,6 @@ func solve(program string) int {
 	}
 	return total
 }
-
 
 func main() {
 	program := strings.TrimSpace(ReadText(inputPath))

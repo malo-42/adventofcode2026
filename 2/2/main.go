@@ -8,8 +8,8 @@ import (
 )
 
 const (
-	inputPath = "2/input/input.txt"
-	pattern = "roygbv"
+	inputPath  = "2/input/input.txt"
+	pattern    = "roygbv"
 	lenPattern = len(pattern)
 )
 

@@ -1,37 +1,31 @@
-.PHONY: 1 2 3 4 5 6 7 8 9 10 11 12 new test fmt vet help
+DAYS := 1 2 3 4 5 6 7 8 9 10 11 12
 
-DAY_ARG := $(firstword $(filter 1 2 3 4 5 6 7 8 9 10 11 12,$(MAKECMDGOALS)))
-ifeq ($(DAY_ARG),)
-  DAY_ARG := 1
-endif
+.PHONY: $(DAYS) new test fmt vet check help
+.DEFAULT_GOAL := help
 
-DAY_PAD := $(shell printf "%02d" "$(DAY_ARG)")
-
-1 2 3 4 5 6 7 8 9 10 11 12:
-	@if [ ! -d "internal/day$(DAY_PAD)" ]; then \
-		echo "Erreur : le dossier internal/day$(DAY_PAD) n'existe pas."; \
-		exit 1; \
-	fi
-	@go run ./cmd --day=$(DAY_ARG)
+$(DAYS):
+	@$(if $(filter new,$(MAKECMDGOALS)),:,go run ./cmd --day=$@)
 
 new:
-	@if [ -z "$(word 2,$(MAKECMDGOALS))" ]; then \
-		echo "Usage: make new <numero>"; \
-		exit 1; \
-	fi; \
-	N=$(word 2,$(MAKECMDGOALS)); \
-	PAD=$$(printf "%02d" "$$N"); \
+	@N="$(or $(N),$(word 2,$(MAKECMDGOALS)))"; \
+	if [ -z "$$N" ]; then echo "Usage: make new <numero>  (ou make new N=<numero>)"; exit 1; fi; \
+	NUM=$$(echo "$$N" | sed 's/^0*//'); \
+	PAD=$$(printf "%02d" "$$NUM"); \
 	DIR="internal/day$$PAD"; \
-	if [ -d "$$DIR" ]; then \
-		echo "$$DIR existe déjà."; \
-		exit 1; \
-	fi; \
-	mkdir -p "$$DIR/part1" "$$DIR/part2"; \
-	printf "package part1\n\nfunc Solve() (int, error) {\n\treturn 0, nil\n}\n" > "$$DIR/part1/solve.go"; \
-	printf "package part2\n\nfunc Solve() (int, error) {\n\treturn 0, nil\n}\n" > "$$DIR/part2/solve.go"; \
-	touch "$$DIR/input.txt"; \
-	printf "package day$$PAD\n\nimport \"testing\"\n\nfunc TestPlaceholder(t *testing.T) {}\n" > "$$DIR/solve_test.go"; \
-	echo "Créé : $$DIR"
+	if [ -d "$$DIR" ]; then echo "$$DIR existe déjà."; exit 1; fi; \
+	mkdir -p "$$DIR" inputs; \
+	printf 'package day%s\n' "$$PAD" > "$$DIR/day$$PAD.go"; \
+	printf 'package day%s\n\nfunc Part1(input string) (int, error) {\n\treturn 0, nil\n}\n' "$$PAD" > "$$DIR/part1.go"; \
+	printf 'package day%s\n\nfunc Part2(input string) (int, error) {\n\treturn 0, nil\n}\n' "$$PAD" > "$$DIR/part2.go"; \
+	printf 'package day%s\n\nimport "testing"\n\nconst example = ""\n\nfunc TestPart1(t *testing.T) {\n\tt.Skip("TODO: exemple du sujet")\n\tif got, err := Part1(example); err != nil || got != 0 {\n\t\tt.Fatalf("got (%%d, %%v)", got, err)\n\t}\n}\n\nfunc TestPart2(t *testing.T) {\n\tt.Skip("TODO: exemple du sujet")\n\tif got, err := Part2(example); err != nil || got != 0 {\n\t\tt.Fatalf("got (%%d, %%v)", got, err)\n\t}\n}\n' "$$PAD" > "$$DIR/day$$PAD""_test.go"; \
+	touch "inputs/$$PAD.txt"; \
+	awk -v imp="\t\"aoc/internal/day$$PAD\"" \
+	    -v ent="\t$$NUM: {Part1: day$$PAD.Part1, Part2: day$$PAD.Part2}," \
+	    '/\/\/ aoc:imports/ {print imp} /\/\/ aoc:days/ {print ent} {print}' \
+	    internal/days/days.go > internal/days/days.go.tmp \
+	    && mv internal/days/days.go.tmp internal/days/days.go; \
+	gofmt -w internal/days/days.go; \
+	echo "Créé : $$DIR (+ inputs/$$PAD.txt, enregistré dans internal/days/days.go)"
 
 test:
 	go test ./...
@@ -42,5 +36,11 @@ fmt:
 vet:
 	go vet ./...
 
+check: fmt vet test
+
 help:
-	@echo "Usage: make <1..12> | make new <numero>"
+	@echo "Usage :"
+	@echo "  make <1..12>        lance un jour (ex. make 3, make 1 2 3)"
+	@echo "  make new <numero>   crée et enregistre un nouveau jour"
+	@echo "  make test|fmt|vet   outils Go"
+	@echo "  make check          fmt + vet + test"

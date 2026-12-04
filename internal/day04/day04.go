@@ -1,13 +1,6 @@
-package part2
+package day04
 
-import (
-	. "aoc/internal/util"
-)
-
-const (
-	inputPath = "inputs/04.txt"
-	unknown = '?'
-)
+const unknown = '?'
 
 func knownPositions(barcode string) []int {
 	var res []int
@@ -20,15 +13,9 @@ func knownPositions(barcode string) []int {
 }
 
 func isCompatible(barcode string, known []int, p int, colors []byte) bool {
-	for r := 0; r < p; r++ {
-		colors[r] = 0
-	}
+	clear(colors[:p])
 	for _, i := range known {
-		c := barcode[i]
-		if c == unknown {
-			continue
-		}
-		r := i % p
+		c, r := barcode[i], i%p
 		if colors[r] == 0 {
 			colors[r] = c
 		} else if colors[r] != c {
@@ -47,13 +34,4 @@ func minInstructions(barcode string) int {
 		}
 	}
 	return len(barcode)
-}
-
-func solve(barcode string) int {
-	return minInstructions(barcode)
-}
-
-func Solve() (int, error) {
-	barcode := ReadText(inputPath)
-	return solve(barcode), nil
 }

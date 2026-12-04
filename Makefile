@@ -1,13 +1,13 @@
-.PHONY: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 new test fmt vet help
+.PHONY: 1 2 3 4 5 6 7 8 9 10 11 12 new test fmt vet help
 
-DAY_ARG := $(firstword $(filter 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25,$(MAKECMDGOALS)))
+DAY_ARG := $(firstword $(filter 1 2 3 4 5 6 7 8 9 10 11 12,$(MAKECMDGOALS)))
 ifeq ($(DAY_ARG),)
   DAY_ARG := 1
 endif
 
 DAY_PAD := $(shell printf "%02d" "$(DAY_ARG)")
 
-1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25:
+1 2 3 4 5 6 7 8 9 10 11 12:
 	@if [ ! -d "internal/day$(DAY_PAD)" ]; then \
 		echo "Erreur : le dossier internal/day$(DAY_PAD) n'existe pas."; \
 		exit 1; \
@@ -43,4 +43,4 @@ vet:
 	go vet ./...
 
 help:
-	@echo "Usage: make <1..25> | make new <numero>"
+	@echo "Usage: make <1..12> | make new <numero>"

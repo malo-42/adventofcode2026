@@ -1,12 +1,11 @@
-package main
+package part2
 
 import (
-	"fmt"
-	. "aoc/util"
+	. "aoc/internal/util"
 )
 
 const (
-	inputPath = "4/input/input.txt"
+	inputPath = "inputs/04.txt"
 	unknown = '?'
 )
 
@@ -54,7 +53,7 @@ func solve(barcode string) int {
 	return minInstructions(barcode)
 }
 
-func main() {
+func Solve() (int, error) {
 	barcode := ReadText(inputPath)
-	fmt.Println(solve(barcode))
+	return solve(barcode), nil
 }

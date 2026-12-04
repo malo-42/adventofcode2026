@@ -1,12 +1,11 @@
-package main
+package part1
 
 import (
-	"fmt"
-	. "aoc/util"
+	. "aoc/internal/util"
 )
 
 const (
-	inputPath = "4/input/input.txt"
+	inputPath = "inputs/04.txt"
 	unknown = '?'
 )
 
@@ -44,7 +43,7 @@ func solve(lines []string) int {
 	return res
 }
 
-func main() {
+func Solve() (int, error) {
 	lines := ReadLines(inputPath)
-	fmt.Println(solve(lines))
+	return solve(lines), nil
 }

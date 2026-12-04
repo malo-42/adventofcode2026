@@ -1,12 +1,11 @@
-package main
+package part1
 
 import (
-	. "aoc/util"
-	"fmt"
+	. "aoc/internal/util"
 )
 
 const (
-	inputPath = "3/input/input.txt"
+	inputPath = "inputs/03.txt"
 	tree      = '#'
 )
 
@@ -52,7 +51,7 @@ func solve(lines []string) int {
 	return res
 }
 
-func main() {
+func Solve() (int, error) {
 	lines := ReadLines(inputPath)
-	fmt.Println(solve(lines))
+	return solve(lines), nil
 }

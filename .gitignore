@@ -1,4 +1,2 @@
-*/input/*
-input/*
-!input/.gitkeep
-!*/input/.gitkeep
+inputs/*
+!inputs/.gitkeep

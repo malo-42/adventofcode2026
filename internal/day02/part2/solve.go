@@ -1,14 +1,13 @@
-package main
+package part2
 
 import (
-	"fmt"
 	"strings"
 
-	. "aoc/util"
+	. "aoc/internal/util"
 )
 
 const (
-	inputPath  = "2/input/input.txt"
+	inputPath  = "inputs/02.txt"
 	pattern    = "roygbv"
 	lenPattern = len(pattern)
 )
@@ -33,7 +32,7 @@ func solve(program string) int {
 	return total
 }
 
-func main() {
+func Solve() (int, error) {
 	program := strings.TrimSpace(ReadText(inputPath))
-	fmt.Println(solve(program))
+	return solve(program), nil
 }

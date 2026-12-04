@@ -1,4 +1,4 @@
-package main
+package part2
 
 import (
 	"cmp"
@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	. "aoc/util"
+	. "aoc/internal/util"
 )
 
 type entry struct {
@@ -17,7 +17,7 @@ type entry struct {
 }
 
 const (
-	inputPath = "1/input/input.txt"
+	inputPath = "inputs/01.txt"
 	n         = 3
 )
 
@@ -29,7 +29,7 @@ func dict_occurences(items []string) map[string]int {
 	return dict_
 }
 
-func get_ntop(dict_count map[string]int, n int) []string {
+func get_nbot(dict_count map[string]int, n int) []string {
 	if n <= 0 || len(dict_count) == 0 {
 		return []string{}
 	}
@@ -38,7 +38,7 @@ func get_ntop(dict_count map[string]int, n int) []string {
 		entries = append(entries, entry{key: k, count: v})
 	}
 	slices.SortFunc(entries, func(a, b entry) int {
-		if c := cmp.Compare(b.count, a.count); c != 0 {
+		if c := cmp.Compare(a.count, b.count); c != 0 {
 			return c
 		}
 		return cmp.Compare(a.key, b.key)
@@ -51,23 +51,23 @@ func get_ntop(dict_count map[string]int, n int) []string {
 	return res
 }
 
-func main() {
+func Solve() (int, error) {
 	lines := ReadLines(inputPath)
 	dict_ := dict_occurences(lines)
-	ntop := get_ntop(dict_, n)
+	nbot := get_nbot(dict_, n)
 
-	if len(ntop) == 0 {
+	if len(nbot) == 0 {
 		fmt.Println(0)
-		return
+		return 0, fmt.Errorf("Fichier vide")
 	}
 
 	res := 1
-	for _, s := range ntop {
+	for _, s := range nbot {
 		val, err := strconv.Atoi(strings.TrimSpace(s))
 		if err != nil {
 			log.Fatalf("key non convertible en int (%q): %v", s, err)
 		}
 		res *= val
 	}
-	fmt.Println(res)
+	return res, nil
 }

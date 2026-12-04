@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"log"
 	"os"
+	"strings"
 )
 
 func ReadLines(input_file string) []string {
@@ -30,5 +31,8 @@ func ReadText(input_file string) string {
 	if err != nil {
 		log.Fatal(err)
 	}
-	return string(data)
+	s := string(data)
+	s = strings.ReplaceAll(s, "\r", "")
+	s = strings.ReplaceAll(s, "\n", "")
+	return s
 }

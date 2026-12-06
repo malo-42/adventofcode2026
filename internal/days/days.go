@@ -9,6 +9,7 @@ import (
 	"aoc/internal/day03"
 	"aoc/internal/day04"
 	"aoc/internal/day05"
+	"aoc/internal/day06"
 )
 
 type Solver func(input string) (int, error)
@@ -23,6 +24,7 @@ var registry = map[int]Day{
 	3: {Part1: day03.Part1, Part2: day03.Part2},
 	4: {Part1: day04.Part1, Part2: day04.Part2},
 	5: {Part1: day05.Part1, Part2: day05.Part2},
+	6: {Part1: day06.Part1, Part2: day06.Part2},
 }
 
 func Run(n int) (int, int, error) {

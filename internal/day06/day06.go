@@ -79,16 +79,6 @@ func Build(lines []string) *Network {
 	return net
 }
 
-func (n *Network) MostNeighbors() (int, int) {
-	bestID, bestCount := -1, -1
-	for id, l := range n.Lights {
-		if len(l.Connexion) > bestCount {
-			bestID, bestCount = id, len(l.Connexion)
-		}
-	}
-	return bestID, bestCount
-}
-
 func (n *Network) Distances(start int) map[int]int {
 	dist := map[int]int{start: 0}
 	queue := []int{start}

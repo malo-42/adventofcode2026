@@ -97,7 +97,7 @@ func (n *Network) Distances(start int) map[int]int {
 
 func (n *Network) Middle() int {
 	size := int(math.Sqrt(float64(len(n.Lights))))
-	half := size - 1
+	distToCorner := size - 1
 	var corners []map[int]int
 	for id, l := range n.Lights {
 		if len(l.Connexion) == 2 {
@@ -107,7 +107,7 @@ func (n *Network) Middle() int {
 	for id := range n.Lights {
 		ok := true
 		for _, d := range corners {
-			if d[id] != half {
+			if d[id] != distToCorner {
 				ok = false
 				break
 			}

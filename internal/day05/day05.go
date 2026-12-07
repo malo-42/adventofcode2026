@@ -5,74 +5,102 @@ import (
 	"strings"
 )
 
-type Kind string
+type Op string
 
 const (
-	Append  Kind = "append"  // [A]
-	Mul     Kind = "mul"     // [*A]
-	Div     Kind = "div"     // [/A]
-	Replace Kind = "replace" // [A->B]
-	Oct     Kind = "oct"     // [oct]
-	Bksp    Kind = "bksp"    // [bksp]
+	Append  Op = "append"
+	Mul     Op = "mul"
+	Div     Op = "div"
+	Replace Op = "replace"
+	Oct     Op = "oct"
+	Bksp    Op = "bksp"
 )
 
-type Bouton struct {
-	Kind Kind
+type Button struct {
+	Op   Op
 	A, B string
 }
 
-func parse(input string) []string {
-	return strings.Fields(input)
-}
-
-func createBoutons(s []string) []Bouton {
-	boutons := make([]Bouton, 0, len(s))
-	for _, b := range s {
-		b = strings.TrimPrefix(strings.TrimSuffix(b, "]"), "[")
-		switch {
-		case b[0] == '*':
-			boutons = append(boutons, Bouton{Kind: Mul, A: b[1:], B: ""})
-		case b[0] == '/':
-			boutons = append(boutons, Bouton{Kind: Div, A: b[1:], B: ""})
-		case strings.Contains(b, "->"):
-			ac, bc, _ := strings.Cut(b, "->")
-			boutons = append(boutons, Bouton{Kind: Replace, A: ac, B: bc})
-		case b == "oct":
-			boutons = append(boutons, Bouton{Kind: Oct, A: "", B: ""})
-		case b == "bksp":
-			boutons = append(boutons, Bouton{Kind: Bksp, A: "", B: ""})
-		default:
-			boutons = append(boutons, Bouton{Kind: Append, A: b, B: ""})
-		}
+func ParseButton(token string) Button {
+	s := strings.TrimPrefix(strings.TrimSuffix(token, "]"), "[")
+	switch {
+	case strings.HasPrefix(s, "*"):
+		return Button{Op: Mul, A: s[1:]}
+	case strings.HasPrefix(s, "/"):
+		return Button{Op: Div, A: s[1:]}
+	case strings.Contains(s, "->"):
+		a, b, _ := strings.Cut(s, "->")
+		return Button{Op: Replace, A: a, B: b}
+	case s == "oct":
+		return Button{Op: Oct}
+	case s == "bksp":
+		return Button{Op: Bksp}
+	default:
+		return Button{Op: Append, A: s}
 	}
-	return boutons
 }
 
-func (b Bouton) Press(v int) int {
-	switch b.Kind {
+func ParseButtons(input string) []Button {
+	tokens := strings.Fields(input)
+	buttons := make([]Button, len(tokens))
+	for i, tok := range tokens {
+		buttons[i] = ParseButton(tok)
+	}
+	return buttons
+}
+
+func atoi(s string) int {
+	n, _ := strconv.Atoi(s)
+	return n
+}
+
+func (b Button) Press(v int) int {
+	switch b.Op {
 	case Append:
 		if v == 0 {
-			n, _ := strconv.Atoi(b.A)
-			return n
+			return atoi(b.A)
 		}
-		n, _ := strconv.Atoi(strconv.Itoa(v) + b.A)
-		return n
+		return atoi(strconv.Itoa(v) + b.A)
 	case Mul:
-		a, _ := strconv.Atoi(b.A)
-		return a * v
+		return v * atoi(b.A)
 	case Div:
-		a, _ := strconv.Atoi(b.A)
-		return v / a
+		return v / atoi(b.A)
 	case Replace:
-		s := strings.ReplaceAll(strconv.Itoa(v), b.A, b.B)
-		n, _ := strconv.Atoi(s)
-		return n
+		return atoi(strings.ReplaceAll(strconv.Itoa(v), b.A, b.B))
 	case Oct:
-		s := strconv.FormatInt(int64(v), 8)
-		n, _ := strconv.Atoi(s)
-		return n
+		return atoi(strconv.FormatInt(int64(v), 8))
 	case Bksp:
 		return v / 10
 	}
 	return 0
+}
+
+const Unlimited = -1
+
+func Explore(buttons []Button, maxPresses int, keep func(int) bool) map[int]bool {
+	seen := map[int]bool{0: true}
+	level := []int{0}
+	for presses := 0; len(level) > 0 && presses != maxPresses; presses++ {
+		var next []int
+		for _, v := range level {
+			for _, b := range buttons {
+				nv := b.Press(v)
+				if (keep != nil && !keep(nv)) || seen[nv] {
+					continue
+				}
+				seen[nv] = true
+				next = append(next, nv)
+			}
+		}
+		level = next
+	}
+	return seen
+}
+
+func Sum(values map[int]bool) int {
+	total := 0
+	for v := range values {
+		total += v
+	}
+	return total
 }

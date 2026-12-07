@@ -2,10 +2,10 @@ package day04
 
 import "aoc/internal/util"
 
-func Part1(input string) (int, error) {
-	res := 0
+func Part1(input string) (any, error) {
+	total := 0
 	for _, line := range util.Lines(input) {
-		res += minInstructions(line)
+		total += Barcode(line).MinInstructions()
 	}
-	return res, nil
+	return total, nil
 }

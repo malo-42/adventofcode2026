@@ -18,5 +18,5 @@ func main() {
 		os.Exit(1)
 	}
 
-	fmt.Printf("Star1 : %d | Star2 : %d\n", star1, star2)
+	fmt.Printf("Day %02d | Star1 : %v | Star2 : %v\n", *day, star1, star2)
 }

@@ -1,37 +1,41 @@
 package day04
 
-const unknown = '?'
+const Unknown = '?'
 
-func knownPositions(barcode string) []int {
+type Barcode string
+
+func (b Barcode) knownPositions() []int {
 	var res []int
-	for i := 0; i < len(barcode); i++ {
-		if barcode[i] != unknown {
+	for i := range len(b) {
+		if b[i] != Unknown {
 			res = append(res, i)
 		}
 	}
 	return res
 }
 
-func isCompatible(barcode string, known []int, p int, colors []byte) bool {
+func (b Barcode) hasPeriod(p int, known []int, colors []byte) bool {
 	clear(colors[:p])
 	for _, i := range known {
-		c, r := barcode[i], i%p
-		if colors[r] == 0 {
-			colors[r] = c
-		} else if colors[r] != c {
+		c, slot := b[i], i%p
+		switch colors[slot] {
+		case 0:
+			colors[slot] = c
+		case c:
+		default:
 			return false
 		}
 	}
 	return true
 }
 
-func minInstructions(barcode string) int {
-	known := knownPositions(barcode)
-	colors := make([]byte, len(barcode))
-	for p := 1; p < len(barcode); p++ {
-		if isCompatible(barcode, known, p, colors) {
+func (b Barcode) MinInstructions() int {
+	known := b.knownPositions()
+	colors := make([]byte, len(b))
+	for p := 1; p < len(b); p++ {
+		if b.hasPeriod(p, known, colors) {
 			return p
 		}
 	}
-	return len(barcode)
+	return len(b)
 }

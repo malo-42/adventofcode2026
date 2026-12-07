@@ -2,6 +2,7 @@ package day01
 
 import (
 	"cmp"
+	"errors"
 	"fmt"
 	"slices"
 	"strconv"
@@ -10,56 +11,62 @@ import (
 	"aoc/internal/util"
 )
 
-const topN = 3
+const TopN = 3
 
-type entry struct {
-	key   string
-	count int
-}
+type Order int
 
-func countOccurrences(items []string) map[string]int {
-	counts := make(map[string]int, len(items))
+const (
+	MostFrequent Order = iota
+	LeastFrequent
+)
+
+type Counter map[string]int
+
+func NewCounter(items []string) Counter {
+	c := make(Counter, len(items))
 	for _, item := range items {
-		counts[item]++
+		c[item]++
 	}
-	return counts
+	return c
 }
 
-func ranked(counts map[string]int, n int, mostFrequent bool) []string {
-	entries := make([]entry, 0, len(counts))
-	for k, v := range counts {
-		entries = append(entries, entry{key: k, count: v})
+func (c Counter) Ranked(n int, order Order) []string {
+	keys := make([]string, 0, len(c))
+	for k := range c {
+		keys = append(keys, k)
 	}
-	slices.SortFunc(entries, func(a, b entry) int {
-		if a.count != b.count {
-			if mostFrequent {
-				return cmp.Compare(b.count, a.count)
+	slices.SortFunc(keys, func(a, b string) int {
+		if c[a] != c[b] {
+			if order == MostFrequent {
+				return cmp.Compare(c[b], c[a])
 			}
-			return cmp.Compare(a.count, b.count)
+			return cmp.Compare(c[a], c[b])
 		}
-		return cmp.Compare(a.key, b.key)
+		return cmp.Compare(a, b)
 	})
-	n = max(0, min(n, len(entries)))
-	keys := make([]string, n)
-	for i := range n {
-		keys[i] = entries[i].key
-	}
-	return keys
+	return keys[:max(0, min(n, len(keys)))]
 }
 
-func rankedProduct(input string, mostFrequent bool) (int, error) {
-	keys := ranked(countOccurrences(util.Lines(input)), topN, mostFrequent)
-	if len(keys) == 0 {
-		return 0, fmt.Errorf("fichier vide")
+func Product(values []string) (int, error) {
+	if len(values) == 0 {
+		return 0, errors.New("fichier vide")
 	}
-
 	res := 1
-	for _, k := range keys {
-		val, err := strconv.Atoi(strings.TrimSpace(k))
+	for _, v := range values {
+		n, err := strconv.Atoi(strings.TrimSpace(v))
 		if err != nil {
-			return 0, fmt.Errorf("clé non convertible en int (%q) : %w", k, err)
+			return 0, fmt.Errorf("valeur non convertible en int (%q) : %w", v, err)
 		}
-		res *= val
+		res *= n
+	}
+	return res, nil
+}
+
+func solve(input string, order Order) (any, error) {
+	counter := NewCounter(util.Lines(input))
+	res, err := Product(counter.Ranked(TopN, order))
+	if err != nil {
+		return nil, err
 	}
 	return res, nil
 }

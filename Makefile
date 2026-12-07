@@ -32,3 +32,4 @@ help:
 	@echo "  make registry       régénère internal/days/registry.go"
 	@echo "  make fmt|vet        outils Go"
 	@echo "  make check          fmt + vet"
+	@echo "  make all            lance tous les days"

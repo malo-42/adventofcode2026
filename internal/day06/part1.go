@@ -1,11 +1,12 @@
 package day06
 
-import (
-	"aoc/internal/util"
-)
+import "github.com/malo-42/adventofcode2026/internal/parse"
 
+// Part1 renvoie l'identifiant de la lumière centrale.
 func Part1(input string) (any, error) {
-	lines := util.Lines(input)
-	net := Build(lines)
-	return net.Middle(), nil
+	net, err := Build(parse.Lines(input))
+	if err != nil {
+		return nil, err
+	}
+	return net.Middle()
 }

@@ -1,92 +1,104 @@
+// Package day06 résout le jour 6 : un réseau de lumières câblées en grille
+// carrée, dont on ne connaît que les connexions. On en retrouve le centre,
+// puis la position réelle d'une lumière à partir de trois repères.
 package day06
 
 import (
+	"errors"
 	"fmt"
+	"maps"
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 )
 
-type Light struct {
-	ID        int
-	Connexion []int
-}
+// Network est un graphe non orienté : chaque lumière pointe vers ses voisines.
+type Network map[int][]int
 
-type Network struct {
-	Lights map[int]*Light
-}
-
-func (n *Network) isConnected(a, b int) bool {
-	l, ok := n.Lights[a]
-	if !ok {
-		return false
+// ParseLine lit une ligne "id-voisin,voisin,...".
+func ParseLine(line string) (id int, neighbors []int, err error) {
+	head, tail, _ := strings.Cut(line, "-")
+	if id, err = strconv.Atoi(strings.TrimSpace(head)); err != nil {
+		return 0, nil, fmt.Errorf("ligne %q : identifiant invalide : %w", line, err)
 	}
-	for _, id := range l.Connexion {
-		if id == b {
-			return true
+	for _, f := range strings.Split(tail, ",") {
+		if f = strings.TrimSpace(f); f == "" {
+			continue
 		}
+		n, err := strconv.Atoi(f)
+		if err != nil {
+			return 0, nil, fmt.Errorf("ligne %q : voisin invalide : %w", line, err)
+		}
+		neighbors = append(neighbors, n)
 	}
-	return false
+	return id, neighbors, nil
 }
 
-func (n *Network) Connect(a, b int) {
-	if a == b || n.isConnected(a, b) {
-		return
+// Build construit le réseau à partir des lignes de l'input.
+func Build(lines []string) (Network, error) {
+	n := make(Network, len(lines))
+	for _, line := range lines {
+		id, neighbors, err := ParseLine(line)
+		if err != nil {
+			return nil, err
+		}
+		n.Add(id, neighbors...)
 	}
-	la := n.getOrCreate(a)
-	lb := n.getOrCreate(b)
-	la.Connexion = append(la.Connexion, b)
-	lb.Connexion = append(lb.Connexion, a)
+	return n, nil
 }
 
-func (n *Network) AddConnexions(id int, others ...int) {
-	n.getOrCreate(id)
+// Add enregistre la lumière id et la relie à chacune des autres.
+func (n Network) Add(id int, others ...int) {
+	if _, ok := n[id]; !ok {
+		n[id] = nil
+	}
 	for _, o := range others {
 		n.Connect(id, o)
 	}
 }
 
-func ParseLights(line string) (int, []int) {
-	light, others, _ := strings.Cut(line, "-")
-	list_others := strings.Split(others, ",")
-	a, _ := strconv.Atoi(light)
-	b := make([]int, len(list_others))
-	for i, o := range list_others {
-		n, _ := strconv.Atoi(o)
-		b[i] = n
+// Connect relie a et b dans les deux sens. Les boucles et les doublons sont
+// ignorés.
+func (n Network) Connect(a, b int) {
+	if a == b || slices.Contains(n[a], b) {
+		return
 	}
-	return a, b
+	n[a] = append(n[a], b)
+	n[b] = append(n[b], a)
 }
 
-func NewNetwork() *Network {
-	return &Network{Lights: map[int]*Light{}}
+// IDs renvoie les identifiants triés, pour des parcours déterministes.
+func (n Network) IDs() []int {
+	return slices.Sorted(maps.Keys(n))
 }
 
-func (n *Network) getOrCreate(id int) *Light {
-	l, ok := n.Lights[id]
-	if !ok {
-		l = &Light{ID: id}
-		n.Lights[id] = l
+// Size renvoie le côté de la grille (le réseau en compte Size² lumières).
+func (n Network) Size() int {
+	return int(math.Sqrt(float64(len(n))))
+}
+
+// Corners renvoie, triées, les lumières qui n'ont que deux voisines : les
+// coins de la grille.
+func (n Network) Corners() []int {
+	var res []int
+	for _, id := range n.IDs() {
+		if len(n[id]) == 2 {
+			res = append(res, id)
+		}
 	}
-	return l
+	return res
 }
 
-func Build(lines []string) *Network {
-	net := NewNetwork()
-	for _, line := range lines {
-		id, others := ParseLights(line)
-		net.AddConnexions(id, others...)
-	}
-	return net
-}
-
-func (n *Network) Distances(start int) map[int]int {
+// Distances renvoie la distance (en nombre de liens) de start à chaque
+// lumière atteignable, par un parcours en largeur.
+func (n Network) Distances(start int) map[int]int {
 	dist := map[int]int{start: 0}
 	queue := []int{start}
 	for len(queue) > 0 {
 		cur := queue[0]
 		queue = queue[1:]
-		for _, v := range n.Lights[cur].Connexion {
+		for _, v := range n[cur] {
 			if _, seen := dist[v]; !seen {
 				dist[v] = dist[cur] + 1
 				queue = append(queue, v)
@@ -96,138 +108,48 @@ func (n *Network) Distances(start int) map[int]int {
 	return dist
 }
 
-func (n *Network) Middle() int {
-	size := n.Size()
-	target := size - 1
-	var corners []map[int]int
-	for id, l := range n.Lights {
-		if len(l.Connexion) == 2 {
-			corners = append(corners, n.Distances(id))
-		}
-	}
-	for id := range n.Lights {
-		ok := true
-		for _, d := range corners {
-			if d[id] != target {
-				ok = false
-				break
-			}
-		}
-		if ok {
-			return id
-		}
-	}
-	return -1
-}
-
-type Point struct {
-	X int
-	Y int
-}
-
-func (p Point) String() string {
-	return fmt.Sprintf("%d,%d", p.X, p.Y)
-}
-
-func (n *Network) Size() int {
-	return int(math.Sqrt(float64(len(n.Lights))))
-}
-
-func (n *Network) Corner() int {
-	for id, l := range n.Lights {
-		if len(l.Connexion) == 2 {
-			return id
-		}
-	}
-	return -1
-}
-
-func (n *Network) OppositeCorner(a int) int {
-	d := n.Distances(a)
+// Middle renvoie la lumière centrale : la seule à distance Size-1 des quatre
+// coins.
+func (n Network) Middle() (int, error) {
 	target := n.Size() - 1
-	for id, l := range n.Lights {
-		if len(l.Connexion) == 2 && d[id] == target {
-			return id
+	corners := n.Corners()
+	fromCorners := make([]map[int]int, len(corners))
+	for i, c := range corners {
+		fromCorners[i] = n.Distances(c)
+	}
+	for _, id := range n.IDs() {
+		if !slices.ContainsFunc(fromCorners, func(d map[int]int) bool { return d[id] != target }) {
+			return id, nil
 		}
 	}
-	return -1
+	return 0, errors.New("aucune lumière centrale")
 }
 
-func (n *Network) LocalCoords() map[int]Point {
-	maxCoord := n.Size() - 1
-	a := n.Corner()
-	b := n.OppositeCorner(a)
+// LocalCoords donne à chaque lumière des coordonnées dans un repère arbitraire
+// de la grille : l'origine est un coin A et l'axe X va vers un coin voisin B.
+//
+// Pour une lumière en (x, y) : dA = x + y et dB = (Size-1-x) + y, d'où
+// x = (dA - dB + Size-1) / 2 et y = (dA + dB - (Size-1)) / 2.
+func (n Network) LocalCoords() (map[int]Point, error) {
+	side := n.Size() - 1
+	corners := n.Corners()
+	if len(corners) == 0 {
+		return nil, errors.New("aucun coin trouvé")
+	}
+	a := corners[0]
 	dA := n.Distances(a)
-	dB := n.Distances(b)
-	res := make(map[int]Point, len(n.Lights))
-	for id := range n.Lights {
-		x := (dA[id] - dB[id] + maxCoord) / 2
-		y := (dA[id] + dB[id] - maxCoord) / 2
-		res[id] = Point{x, y}
+	i := slices.IndexFunc(corners, func(c int) bool { return dA[c] == side })
+	if i < 0 {
+		return nil, fmt.Errorf("aucun coin voisin de %d", a)
 	}
-	return res
-}
+	dB := n.Distances(corners[i])
 
-func (p Point) Sub(q Point) Point {
-	return Point{p.X - q.X, p.Y - q.Y}
-}
-
-func (p Point) Add(q Point) Point {
-	return Point{p.X + q.X, p.Y + q.Y}
-}
-
-func (p Point) Mul(s int) Point {
-	return Point{p.X * s, p.Y * s}
-}
-
-type Matrix [2][2]int
-
-func Orientations() []Matrix {
-	return []Matrix{
-		{{1, 0}, {0, 1}},
-		{{1, 0}, {0, -1}},
-		{{0, 1}, {1, 0}},
-		{{0, 1}, {-1, 0}},
-		{{0, -1}, {1, 0}},
-		{{0, -1}, {-1, 0}},
-		{{-1, 0}, {0, 1}},
-		{{-1, 0}, {0, -1}},
-	}
-}
-
-func (m Matrix) Apply(p Point) Point {
-	x := m[0][0]*p.X + m[0][1]*p.Y
-	y := m[1][0]*p.X + m[1][1]*p.Y
-	return Point{x, y}
-}
-
-func Scale(a, target Point) (int, bool) {
-	var s int
-	if a.X != 0 {
-		s = target.X / a.X
-	} else {
-		s = target.Y / a.Y
-	}
-	if s <= 0 {
-		return 0, false
-	}
-	if a.X*s != target.X || a.Y*s != target.Y {
-		return 0, false
-	}
-	return s, true
-}
-
-func FindTransform(p1, p2, p3, q1, q2, q3 Point) (Matrix, int, bool) {
-	u := p2.Sub(p1)
-	U := q2.Sub(q1)
-	v := p3.Sub(p1)
-	V := q3.Sub(q1)
-	for _, m := range Orientations() {
-		s1, ok1 := Scale(m.Apply(u), U)
-		s2, ok2 := Scale(m.Apply(v), V)
-		if ok1 && ok2 && s1 == s2 {
-			return m, s1, true
+	res := make(map[int]Point, len(n))
+	for id := range n {
+		res[id] = Point{
+			X: (dA[id] - dB[id] + side) / 2,
+			Y: (dA[id] + dB[id] - side) / 2,
 		}
 	}
-	return Matrix{}, 0, false
+	return res, nil
 }

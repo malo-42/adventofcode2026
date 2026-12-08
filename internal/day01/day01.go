@@ -1,18 +1,22 @@
+// Package day01 résout le jour 1 : compter les valeurs d'une liste, garder les
+// TopN plus (ou moins) fréquentes et renvoyer leur produit.
 package day01
 
 import (
 	"cmp"
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
 
-	"aoc/internal/util"
+	"github.com/malo-42/adventofcode2026/internal/parse"
 )
 
 const TopN = 3
 
+// Order indique dans quel sens classer les valeurs par fréquence.
 type Order int
 
 const (
@@ -20,8 +24,10 @@ const (
 	LeastFrequent
 )
 
+// Counter associe chaque valeur à son nombre d'occurrences.
 type Counter map[string]int
 
+// NewCounter compte les occurrences de chaque élément.
 func NewCounter(items []string) Counter {
 	c := make(Counter, len(items))
 	for _, item := range items {
@@ -30,26 +36,24 @@ func NewCounter(items []string) Counter {
 	return c
 }
 
+// Ranked renvoie les n premières valeurs classées par fréquence selon order.
+// Les ex aequo sont départagés par ordre lexicographique, pour un résultat
+// déterministe.
 func (c Counter) Ranked(n int, order Order) []string {
-	keys := make([]string, 0, len(c))
-	for k := range c {
-		keys = append(keys, k)
-	}
-	slices.SortFunc(keys, func(a, b string) int {
-		if c[a] != c[b] {
-			if order == MostFrequent {
-				return cmp.Compare(c[b], c[a])
-			}
-			return cmp.Compare(c[a], c[b])
+	keys := slices.SortedFunc(maps.Keys(c), func(a, b string) int {
+		byCount := cmp.Compare(c[a], c[b])
+		if order == MostFrequent {
+			byCount = -byCount
 		}
-		return cmp.Compare(a, b)
+		return cmp.Or(byCount, cmp.Compare(a, b))
 	})
-	return keys[:max(0, min(n, len(keys)))]
+	return keys[:min(max(n, 0), len(keys))]
 }
 
+// Product convertit chaque valeur en entier et renvoie leur produit.
 func Product(values []string) (int, error) {
 	if len(values) == 0 {
-		return 0, errors.New("fichier vide")
+		return 0, errors.New("aucune valeur à multiplier")
 	}
 	res := 1
 	for _, v := range values {
@@ -62,11 +66,7 @@ func Product(values []string) (int, error) {
 	return res, nil
 }
 
+// solve est commun aux deux parties, qui ne diffèrent que par l'ordre de tri.
 func solve(input string, order Order) (any, error) {
-	counter := NewCounter(util.Lines(input))
-	res, err := Product(counter.Ranked(TopN, order))
-	if err != nil {
-		return nil, err
-	}
-	return res, nil
+	return Product(NewCounter(parse.Lines(input)).Ranked(TopN, order))
 }

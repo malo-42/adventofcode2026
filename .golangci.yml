@@ -1,0 +1,62 @@
+# Configuration golangci-lint v2 : https://golangci-lint.run/docs/configuration/
+version: "2"
+
+run:
+  timeout: 3m
+
+linters:
+  default: standard # errcheck, govet, ineffassign, staticcheck, unused
+  enable:
+    - bodyclose
+    - copyloopvar
+    - errorlint
+    - gocritic
+    - godot
+    - gosec
+    - intrange
+    - nakedret
+    - nolintlint
+    - perfsprint
+    - prealloc
+    - revive
+    - unconvert
+    - unparam
+    - usestdlibvars
+    - wastedassign
+  settings:
+    revive:
+      rules:
+        - name: exported
+          arguments:
+            # Doc obligatoire pour les packages, types et fonctions exportés,
+            # mais pas pour les constantes et variables.
+            - disableChecksOnConstants
+            - disableChecksOnVariables
+        - name: package-comments
+        - name: var-naming
+        - name: receiver-naming
+        - name: indent-error-flow
+        - name: errorf
+    gocritic:
+      enabled-tags: [diagnostic, style, performance]
+      disabled-checks:
+        - unnamedResult
+        - hugeParam
+    gosec:
+      excludes:
+        - G304 # lecture d'un fichier d'input dont le chemin est fourni par l'utilisateur : voulu
+  exclusions:
+    generated: strict
+    presets: [std-error-handling]
+    rules:
+      - path: _test\.go
+        linters: [gosec, prealloc]
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/malo-42/adventofcode2026

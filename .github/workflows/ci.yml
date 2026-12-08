@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint & format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: golangci-lint (lint)
+        uses: golangci/golangci-lint-action@v8
+        with:
+          version: v2.15.0
+      - name: golangci-lint (format)
+        run: |
+          go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
+          golangci-lint fmt --diff ./...
+      - name: shellcheck
+        run: shellcheck scripts/*.sh
+      - name: registre à jour
+        run: |
+          ./scripts/newday.sh
+          git diff --exit-code internal/days/registry.go
+
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go vet ./...
+      - run: go test -race -coverprofile=coverage.out ./...
+      - name: couverture
+        run: go tool cover -func=coverage.out | tail -1

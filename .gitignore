@@ -1,2 +1,9 @@
 inputs/*
 !inputs/.gitkeep
+/aoc
+*.test
+*.out
+coverage.*
+.idea/
+.vscode/
+.DS_Store

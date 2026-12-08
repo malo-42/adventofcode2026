@@ -1,3 +1,5 @@
+// Package day05 résout le jour 5 : une calculatrice à boutons bizarres, dont
+// on explore toutes les valeurs atteignables.
 package day05
 
 import (
@@ -5,22 +7,28 @@ import (
 	"strings"
 )
 
+// Op est l'opération réalisée par un bouton.
 type Op string
 
 const (
-	Append  Op = "append"
-	Mul     Op = "mul"
-	Div     Op = "div"
-	Replace Op = "replace"
-	Oct     Op = "oct"
-	Bksp    Op = "bksp"
+	Append  Op = "append"  // [7]     : ajoute des chiffres à droite
+	Mul     Op = "mul"     // [*3]    : multiplie
+	Div     Op = "div"     // [/2]    : divise (division entière)
+	Replace Op = "replace" // [1->2]  : remplace des chiffres
+	Oct     Op = "oct"     // [oct]   : réécrit la valeur en base 8
+	Bksp    Op = "bksp"    // [bksp]  : efface le dernier chiffre
 )
 
+const Unlimited = -1
+
+// Button est un bouton de la calculatrice. A et B sont ses opérandes, dont le
+// sens dépend de Op (B ne sert qu'à Replace).
 type Button struct {
 	Op   Op
 	A, B string
 }
 
+// ParseButton lit un bouton au format "[...]" (les crochets sont facultatifs).
 func ParseButton(token string) Button {
 	s := strings.TrimPrefix(strings.TrimSuffix(token, "]"), "[")
 	switch {
@@ -40,6 +48,7 @@ func ParseButton(token string) Button {
 	}
 }
 
+// ParseButtons lit tous les boutons séparés par des espaces.
 func ParseButtons(input string) []Button {
 	tokens := strings.Fields(input)
 	buttons := make([]Button, len(tokens))
@@ -49,11 +58,9 @@ func ParseButtons(input string) []Button {
 	return buttons
 }
 
-func atoi(s string) int {
-	n, _ := strconv.Atoi(s)
-	return n
-}
-
+// Press renvoie la valeur affichée après un appui sur b depuis la valeur v.
+// Comme sur une vraie calculatrice, ce qui ne se lit pas comme un nombre
+// vaut 0.
 func (b Button) Press(v int) int {
 	switch b.Op {
 	case Append:
@@ -75,32 +82,43 @@ func (b Button) Press(v int) int {
 	return 0
 }
 
-const Unlimited = -1
+// atoi convertit s en entier, 0 si s n'est pas un nombre.
+func atoi(s string) int {
+	n, _ := strconv.Atoi(s)
+	return n
+}
 
-func Explore(buttons []Button, maxPresses int, keep func(int) bool) map[int]bool {
-	seen := map[int]bool{0: true}
+// Set est un ensemble de valeurs.
+type Set map[int]struct{}
+
+// Sum renvoie la somme des valeurs de l'ensemble.
+func (s Set) Sum() int {
+	total := 0
+	for v := range s {
+		total += v
+	}
+	return total
+}
+
+// Explore fait un parcours en largeur depuis 0 et renvoie toutes les valeurs
+// atteignables en au plus maxPresses appuis (Unlimited pour aucune limite).
+// Si keep n'est pas nil, les valeurs qu'il rejette ne sont pas explorées.
+func Explore(buttons []Button, maxPresses int, keep func(int) bool) Set {
+	seen := Set{0: {}}
 	level := []int{0}
 	for presses := 0; len(level) > 0 && presses != maxPresses; presses++ {
 		var next []int
 		for _, v := range level {
 			for _, b := range buttons {
 				nv := b.Press(v)
-				if (keep != nil && !keep(nv)) || seen[nv] {
+				if _, done := seen[nv]; done || (keep != nil && !keep(nv)) {
 					continue
 				}
-				seen[nv] = true
+				seen[nv] = struct{}{}
 				next = append(next, nv)
 			}
 		}
 		level = next
 	}
 	return seen
-}
-
-func Sum(values map[int]bool) int {
-	total := 0
-	for v := range values {
-		total += v
-	}
-	return total
 }

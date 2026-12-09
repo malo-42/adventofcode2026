@@ -9,6 +9,7 @@ import (
 	"github.com/malo-42/adventofcode2026/internal/day04"
 	"github.com/malo-42/adventofcode2026/internal/day05"
 	"github.com/malo-42/adventofcode2026/internal/day06"
+	"github.com/malo-42/adventofcode2026/internal/day08"
 )
 
 var registry = map[int]Day{
@@ -18,4 +19,5 @@ var registry = map[int]Day{
 	4: {Part1: day04.Part1, Part2: day04.Part2},
 	5: {Part1: day05.Part1, Part2: day05.Part2},
 	6: {Part1: day06.Part1, Part2: day06.Part2},
+	8: {Part1: day08.Part1, Part2: day08.Part2},
 }
